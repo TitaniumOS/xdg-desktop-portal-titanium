@@ -8,25 +8,25 @@
 class SettingsPortal
 {
 public:
-    // `servicesConfig` is cutefish-services' settings file, read once for
+    // `servicesConfig` is titanium-services' settings file, read once for
     // the dark mode until the live value arrives.
-    SettingsPortal(cutefish::base::dbus::Connection *bus, const std::string &servicesConfig);
+    SettingsPortal(titanium::base::dbus::Connection *bus, const std::string &servicesConfig);
 
     bool publish();
 
     uint32_t version() const { return 1; }
 
 private:
-    void readAll(cutefish::base::dbus::MethodCall &call) const;
-    void read(cutefish::base::dbus::MethodCall &call) const;
+    void readAll(titanium::base::dbus::MethodCall &call) const;
+    void read(titanium::base::dbus::MethodCall &call) const;
     void setDarkMode(bool darkMode);
     void refreshAppearance();
 
-    cutefish::base::dbus::Connection *m_bus;
-    cutefish::base::dbus::Object m_object;
-    cutefish::base::dbus::Proxy m_appearance;
-    cutefish::base::dbus::Match m_darkModeChanged;
-    cutefish::base::dbus::NameWatch m_appearanceOwner;
-    cutefish::base::dbus::PendingCall m_refresh;
+    titanium::base::dbus::Connection *m_bus;
+    titanium::base::dbus::Object m_object;
+    titanium::base::dbus::Proxy m_appearance;
+    titanium::base::dbus::Match m_darkModeChanged;
+    titanium::base::dbus::NameWatch m_appearanceOwner;
+    titanium::base::dbus::PendingCall m_refresh;
     uint32_t m_colorScheme = 2;
 };
