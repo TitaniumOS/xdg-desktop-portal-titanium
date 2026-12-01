@@ -422,22 +422,29 @@ TEST_F(PortalTest, LiveSignalsAndDuplicateSuppression)
     int index = 0;
     for (const bool dark : {true, false}) {
         appearance.change(dark);
-        ++index;
+        // The colour scheme, and the accent colour that follows the mode.
+        index += 2;
         ASSERT_TRUE(runUntil([&] { return int(events.size()) == index; }));
-        const base::dbus::Message &event = events.back();
-        EXPECT_EQ(event.signature(), "ssv");
+        const base::dbus::Message &scheme = events[events.size() - 2];
+        const base::dbus::Message &accent = events.back();
         std::string nameSpace;
         std::string key;
         Variant value;
-        ASSERT_TRUE(event.read(nameSpace, key, value));
+        ASSERT_TRUE(scheme.read(nameSpace, key, value));
+        EXPECT_EQ(scheme.signature(), "ssv");
         EXPECT_EQ(nameSpace, kNamespace);
         EXPECT_EQ(key, "color-scheme");
         EXPECT_EQ(value, Variant(uint32_t(dark ? 1 : 2)));
+        ASSERT_TRUE(accent.read(nameSpace, key, value));
+        EXPECT_EQ(nameSpace, kNamespace);
+        EXPECT_EQ(key, "accent-color");
+        // Titanium Silver, the default accent, in the mode it changed to.
+        EXPECT_EQ(value, Variant(dark ? std::string("srgb(184,190,199)") : std::string("srgb(80,86,94)")));
         EXPECT_EQ(read(), dark ? 1u : 2u);
     }
     appearance.change(false);
     runFor(150ms);
-    EXPECT_EQ(events.size(), 2u);
+    EXPECT_EQ(events.size(), 4u);
 }
 
 TEST_F(PortalTest, LateServiceAndRestart)
@@ -446,15 +453,16 @@ TEST_F(PortalTest, LateServiceAndRestart)
     settingChanges();
     AppearanceService appearance;
     appearance.own(true);
-    ASSERT_TRUE(runUntil([&] { return events.size() == 1; }));
+    // The dark mode's colour scheme, and the accent colour that follows it.
+    ASSERT_TRUE(runUntil([&] { return events.size() == 2; }));
     EXPECT_EQ(read(), 1u);
     appearance.release();
     EXPECT_EQ(read(), 1u);
     appearance.own(false);
-    ASSERT_TRUE(runUntil([&] { return events.size() == 2; }));
+    ASSERT_TRUE(runUntil([&] { return events.size() == 4; }));
     EXPECT_EQ(read(), 2u);
     appearance.change(true);
-    ASSERT_TRUE(runUntil([&] { return events.size() == 3; }));
+    ASSERT_TRUE(runUntil([&] { return events.size() == 6; }));
     EXPECT_EQ(read(), 1u);
 }
 
